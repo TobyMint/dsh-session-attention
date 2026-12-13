@@ -7,6 +7,19 @@
 ![dsh](https://img.shields.io/badge/dsh-%3E%3D0.2.0--rc.2-blue)
 ![compat](https://github.com/Meltllsy/dsh-session-attention/actions/workflows/compat.yml/badge.svg)
 
+## 本 fork 的差异
+
+个人 fork（[TobyMint/dsh-session-attention](https://github.com/TobyMint/dsh-session-attention)），基于上游 `0.3.3`：
+
+- **不再往 system prompt 里注入公告**（`!`）。上游每轮都会把一段插件自述（「本机已安装 dsh-session-attention……」）追加进模型上下文；本 fork 把这段注入整个删掉，`inject` 里也不再声明 `systemPrompt`。prompt 里不再留本插件的任何痕迹，也不再多花那几十个 token。提醒与悬浮球的能力**完全不变**——只是 agent 不再「知道」这个插件的存在。
+- 兼容性自检从 15 项降到 14 项（去掉 `host.systemPrompt`，本 fork 不再依赖它）。
+
+安装本 fork（从 GitHub 装，不走 npm）：
+
+```bash
+dsh plugin --profile web add github:TobyMint/dsh-session-attention
+```
+
 ## 安装
 
 ```bash
@@ -71,9 +84,9 @@ node scripts/check-compat.mjs --from <dir>   # 检查指定目录（CI 用）
 |---|---|---|---|
 | 三类提醒 / 系统通知 | ✅ | ✅ | ✅ |
 | 悬浮球 / 面板入口 | ✅ | ✅ | ✅ |
-| 15 个内部依赖点自检 | 15/15 | 15/15 | 15/15 |
+| 14 个内部依赖点自检 | 14/14 | 14/14 | 14/14 |
 
-`check:compat` 只核**字符串契约**（服务名 / 事件名 / 类名 / 座位名 / 路由前缀），输出 `n/15 通过，k 跳过，m 失败`；跳过表示扫描范围内没看到对应包，**不等于通过**。
+`check:compat` 只核**字符串契约**（服务名 / 事件名 / 类名 / 座位名 / 路由前缀），输出 `n/14 通过，k 跳过，m 失败`；跳过表示扫描范围内没看到对应包，**不等于通过**。
 
 ## 开发
 

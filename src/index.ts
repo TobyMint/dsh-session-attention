@@ -11,7 +11,7 @@ import { AttentionService } from './service.js'
 import { buildAttentionRoutes } from './routes.js'
 import { makeGate, type ConnectionFace } from './guard.js'
 
-/** host 上下文最小接口（webServer / on / effect / systemPrompt 由 cordis 注入）。 */
+/** host 上下文最小接口（webServer / on / effect 由 cordis 注入）。 */
 export interface AttentionHostContext {
   webServer: {
     register(route: { kind: 'exact' | 'prefix'; path: string; handler: unknown }): () => void
@@ -20,28 +20,20 @@ export interface AttentionHostContext {
   on(event: string, listener: (...args: unknown[]) => void): () => void
   /** 可选服务取用（connection 等）；老宿主没有该方法时整段降级。 */
   get?: <T>(name: string) => T | undefined
-  systemPrompt?: {
-    section(opts: { name: string; order: number; text: string }): () => void
-  }
 }
 
 /** 稳定的 cordis 插件名（与 cordis.patch.yml insert id 一致）。 */
 export const name = 'session-attention'
 
 /** host 半需要的注入服务。 */
-export const inject = ['webServer', 'systemPrompt']
+export const inject = ['webServer']
 
 /**
- * 面向模型的公告（每轮都注入上下文，只留必要事实：触发点、入口、限制、边界）。
- */
-export const ATTENTION_GUIDANCE = '本机已安装 dsh-session-attention（DSH 会话提醒）：agent 跑完一轮（turn/end + completed）、用 ask_user_question 提问、或有审批请求（approval/asked）时弹提醒 —— 页面内 toast，标签页在后台自动转系统通知，可配提示音（$DSH_HOME/session-attention/session.mp3，旧位置 todo-reminder/session.mp3 仍有效），三类可分别开关。另有侧边栏「提醒」入口与活跃会话悬浮球。用户说「跑完通知我 / 审批提醒 / 提醒设置」时指本插件；「待办 / 提醒我做事」指 dsh-todo-reminder。限制：提醒要 GUI 标签页开着（后台亦可）才弹。'
-
-/** 公告 section 在工具引导带的顺序。 */
-const SECTION_ORDER = 202
-
-/**
- * host 装配：创建服务与两个发布源、注册路由、监听会话事件、注入公告。
- * @param ctx - host 上下文（webServer + systemPrompt 已注入）。
+ * host 装配：创建服务与两个发布源、注册路由、监听会话事件。
+ *
+ * 不向 systemPrompt 注入任何公告：提醒是纯 GUI 侧能力，agent 不需要知道它存在，
+ * 每轮往上下文里塞一段插件自述只会白烧 token、并干扰模型对用户指令的理解。
+ * @param ctx - host 上下文（webServer 已注入）。
  */
 export function apply(ctx: AttentionHostContext): void {
   const service = new AttentionService()
@@ -120,16 +112,6 @@ export function apply(ctx: AttentionHostContext): void {
       disposeDisposed()
     }
   }, 'session-attention: session-events')
-
-  // 公告：让 agent 知道本模块存在（systemPrompt 可选注入，缺失时静默）。
-  ctx.effect(() => {
-    if (ctx.systemPrompt === undefined) return
-    return ctx.systemPrompt.section({
-      name: 'plugin:session-attention',
-      order: SECTION_ORDER,
-      text: ATTENTION_GUIDANCE,
-    })
-  }, 'session-attention: guidance')
 }
 
 export { AttentionService } from './service.js'

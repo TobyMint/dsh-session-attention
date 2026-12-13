@@ -2,6 +2,20 @@
 
 本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)；破坏性变更以 `!` 标注。
 
+## 0.4.0 — 2026-12-13（个人 fork）
+
+从上游 `0.3.3` 分叉后的第一版，只做一件主线：**让插件不再碰 DSH 的 prompt**。
+
+### 破坏性变更
+
+- **`!` 移除 system prompt 公告注入**。上游每轮都通过 `ctx.systemPrompt.section()` 把一段插件自述塞进模型上下文（`ATTENTION_GUIDANCE`）；本 fork 删掉该注入、删掉导出的 `ATTENTION_GUIDANCE` 常量，并把 `systemPrompt` 从 `inject` 里摘掉。提醒、系统通知、悬浮球、面板入口的行为全部不变——变的是 agent 的上下文里不再出现「本插件存在」这件事，也不再多付那几十个 token。
+- `check:compat` 去掉 `host.systemPrompt` 一项（不再依赖），15 项 → 14 项。
+
+### 其他
+
+- `package.json` 的 `repository` / `homepage` / `bugs` 指向个人 fork；版本号 `0.4.0`。
+- README 增补「本 fork 的差异」一节，并给出从 GitHub 安装的命令。
+
 ## 0.3.3 — 2026-12-09
 
 一场对抗性审查的产物：把「文档承诺了、代码没做到」的地方改掉，并补上安全与并发缺口。

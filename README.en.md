@@ -7,6 +7,19 @@
 ![dsh](https://img.shields.io/badge/dsh-%3E%3D0.2.0--rc.2-blue)
 ![compat](https://github.com/Meltllsy/dsh-session-attention/actions/workflows/compat.yml/badge.svg)
 
+## Fork changes
+
+Personal fork ([TobyMint/dsh-session-attention](https://github.com/TobyMint/dsh-session-attention)) based on upstream `0.3.3`:
+
+- **No more system-prompt injection** (`!`). Upstream appended a self-description of this plugin (「本机已安装 dsh-session-attention……」) to the model context every turn; this fork drops that injection entirely and no longer declares `systemPrompt` in `inject`. Nothing about this plugin reaches the prompt any more, and those tokens stay yours. Notifications and the orb behave **exactly the same** — the agent just no longer "knows" the plugin exists.
+- Compatibility self-check drops from 15 items to 14 (the `host.systemPrompt` check is gone; this fork no longer relies on it).
+
+Install this fork (from GitHub, not npm):
+
+```bash
+dsh plugin --profile web add github:TobyMint/dsh-session-attention
+```
+
 ## Install
 
 ```bash
@@ -72,9 +85,9 @@ node scripts/check-compat.mjs --from <dir>   # check a given directory (CI)
 |---|---|---|---|
 | Three notification kinds / system notifications | ✅ | ✅ | ✅ |
 | Orb / panel entry | ✅ | ✅ | ✅ |
-| 15 internal dependency checks | 15/15 | 15/15 | 15/15 |
+| 14 internal dependency checks | 14/14 | 14/14 | 14/14 |
 
-`check:compat` only verifies **string contracts** (service names, event names, class names, seat names, route prefixes) and prints `n/15 passed, k skipped, m failed`; a skip is **not** a pass.
+`check:compat` only verifies **string contracts** (service names, event names, class names, seat names, route prefixes) and prints `n/14 passed, k skipped, m failed`; a skip is **not** a pass.
 
 ## Development
 

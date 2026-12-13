@@ -1,7 +1,7 @@
 name: dsh-compat
 
 # DSH 演进快：每周自动拿「最新发布的 DSH 包」跑一遍兼容自检，
-# 15 项依赖里任何一项不再成立就自动开 issue。
+# 14 项依赖里任何一项不再成立就自动开 issue。
 on:
   schedule:
     - cron: '0 3 * * 1'

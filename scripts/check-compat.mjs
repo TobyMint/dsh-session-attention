@@ -30,7 +30,6 @@ const CHECKS = [
   { id: 'dom.newSession', scope: 'client', what: '「新建会话」按钮类名仍含 newSession', needles: ['newSession'], risk: '侧边栏入口插不进去' },
   { id: 'dom.centerCol', scope: 'client', what: '中心列类名仍含 centerCol', needles: ['centerCol'], risk: '面板找不到落点' },
   { id: 'host.webServer', scope: 'host', what: 'host 仍提供 webServer 服务', needles: ['webServer'], risk: 'API / SSE 全挂' },
-  { id: 'host.systemPrompt', scope: 'host', what: 'host 仍提供 systemPrompt 服务', needles: ['systemPrompt'], risk: '公告注入失效（不影响功能）' },
   { id: 'event.sessionEvent', scope: 'host', what: '会话事件通道仍叫 session/event', needles: ['session/event'], risk: '会话提醒完全不触发' },
   { id: 'event.turnEnd', scope: 'host', what: '回合结束事件仍是 turn/end', needles: ['turn/end'], risk: '「跑完」提醒不触发' },
   { id: 'event.approvalAsked', scope: 'host', what: '审批事件仍是 approval/asked', needles: ['approval/asked'], risk: '「审批」提醒不触发' },

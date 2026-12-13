@@ -4,7 +4,7 @@
  * 本模块与个人待办完全独立（待办在 dsh-todo-reminder）。host 半只依赖 node: 内置模块。
  * @module dsh-session-attention
  */
-/** host 上下文最小接口（webServer / on / effect / systemPrompt 由 cordis 注入）。 */
+/** host 上下文最小接口（webServer / on / effect 由 cordis 注入）。 */
 export interface AttentionHostContext {
     webServer: {
         register(route: {
@@ -17,25 +17,17 @@ export interface AttentionHostContext {
     on(event: string, listener: (...args: unknown[]) => void): () => void;
     /** 可选服务取用（connection 等）；老宿主没有该方法时整段降级。 */
     get?: <T>(name: string) => T | undefined;
-    systemPrompt?: {
-        section(opts: {
-            name: string;
-            order: number;
-            text: string;
-        }): () => void;
-    };
 }
 /** 稳定的 cordis 插件名（与 cordis.patch.yml insert id 一致）。 */
 export declare const name = "session-attention";
 /** host 半需要的注入服务。 */
 export declare const inject: string[];
 /**
- * 面向模型的公告（每轮都注入上下文，只留必要事实：触发点、入口、限制、边界）。
- */
-export declare const ATTENTION_GUIDANCE = "\u672C\u673A\u5DF2\u5B89\u88C5 dsh-session-attention\uFF08DSH \u4F1A\u8BDD\u63D0\u9192\uFF09\uFF1Aagent \u8DD1\u5B8C\u4E00\u8F6E\uFF08turn/end + completed\uFF09\u3001\u7528 ask_user_question \u63D0\u95EE\u3001\u6216\u6709\u5BA1\u6279\u8BF7\u6C42\uFF08approval/asked\uFF09\u65F6\u5F39\u63D0\u9192 \u2014\u2014 \u9875\u9762\u5185 toast\uFF0C\u6807\u7B7E\u9875\u5728\u540E\u53F0\u81EA\u52A8\u8F6C\u7CFB\u7EDF\u901A\u77E5\uFF0C\u53EF\u914D\u63D0\u793A\u97F3\uFF08$DSH_HOME/session-attention/session.mp3\uFF0C\u65E7\u4F4D\u7F6E todo-reminder/session.mp3 \u4ECD\u6709\u6548\uFF09\uFF0C\u4E09\u7C7B\u53EF\u5206\u522B\u5F00\u5173\u3002\u53E6\u6709\u4FA7\u8FB9\u680F\u300C\u63D0\u9192\u300D\u5165\u53E3\u4E0E\u6D3B\u8DC3\u4F1A\u8BDD\u60AC\u6D6E\u7403\u3002\u7528\u6237\u8BF4\u300C\u8DD1\u5B8C\u901A\u77E5\u6211 / \u5BA1\u6279\u63D0\u9192 / \u63D0\u9192\u8BBE\u7F6E\u300D\u65F6\u6307\u672C\u63D2\u4EF6\uFF1B\u300C\u5F85\u529E / \u63D0\u9192\u6211\u505A\u4E8B\u300D\u6307 dsh-todo-reminder\u3002\u9650\u5236\uFF1A\u63D0\u9192\u8981 GUI \u6807\u7B7E\u9875\u5F00\u7740\uFF08\u540E\u53F0\u4EA6\u53EF\uFF09\u624D\u5F39\u3002";
-/**
- * host 装配：创建服务与两个发布源、注册路由、监听会话事件、注入公告。
- * @param ctx - host 上下文（webServer + systemPrompt 已注入）。
+ * host 装配：创建服务与两个发布源、注册路由、监听会话事件。
+ *
+ * 不向 systemPrompt 注入任何公告：提醒是纯 GUI 侧能力，agent 不需要知道它存在，
+ * 每轮往上下文里塞一段插件自述只会白烧 token、并干扰模型对用户指令的理解。
+ * @param ctx - host 上下文（webServer 已注入）。
  */
 export declare function apply(ctx: AttentionHostContext): void;
 export { AttentionService } from './service.js';
